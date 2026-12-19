@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PixelCraft AI — Autonomous Photo Editor & Collage Agent</title>
+  <link rel="stylesheet" href="/static/css/style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo">PC</div>
+      <div>
+        <div class="brand-title">PixelCraft AI Studio</div>
+        <div class="brand-sub">Autonomous Photo Cleansing, Backdrop Isolation & Auto-Collage Agent</div>
+      </div>
+    </div>
+    <div class="mode-switch">
+      <button type="button" class="mode-btn active" data-mode="editor">AI Photo Cleanser & Retouch</button>
+      <button type="button" class="mode-btn" data-mode="collage">Auto-Collage Studio</button>
+    </div>
+  </header>
+
+  <main class="studio">
+    <!-- Left Control Panel: Photo Editor -->
+    <section class="card" id="panelEditor">
+      <div class="sec-label">1. Autonomous Photo Cleansing & Retouch</div>
+      <form id="editorForm">
+        <div class="dropzone" id="singleDropzone">
+          <input type="file" id="singleImageInput" accept="image/*" class="hidden" />
+          <div id="singleFileLabel" style="font-size:0.84rem; color:#cbd5e1;">
+            Click to Upload Photo (JPG / PNG / WebP)
+          </div>
+        </div>
+
+        <label>Agent Instruction Prompt</label>
+        <textarea id="editPrompt">Cleanse skin blemishes, balance lighting, and sharpen crisp details</textarea>
+        <div class="chips">
+          <span class="preset-chip" data-prompt="Cleanse skin blemishes, smooth grain, and enhance natural lighting">Portrait Cleanse</span>
+          <span class="preset-chip" data-prompt="Remove background for a clean studio white LinkedIn headshot and cleanse skin">Studio Headshot</span>
+          <span class="preset-chip" data-prompt="Isolate subject with transparent background and sharpen details">Transparent Cutout</span>
+          <span class="preset-chip" data-prompt="Apply warm cinema color grade, auto HDR contrast, and crisp detail">Warm Cinema</span>
+        </div>
+
+        <div class="grid-2">
+          <div>
+            <label>Skin & Noise Cleanse</label>
+            <select id="optCleanse">
+              <option value="auto">Auto (Prompt-Driven)</option>
+              <option value="on">Force ON</option>
+              <option value="off">Force OFF</option>
+            </select>
+          </div>
+          <div>
+            <label>Auto-Tone & HDR</label>
+            <select id="optTone">
+              <option value="auto">Auto (Prompt-Driven)</option>
+              <option value="on">Force ON</option>
+              <option value="off">Force OFF</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div>
+            <label>Subject Backdrop Isolation</label>
+            <select id="optBackdrop">
+              <option value="auto">Auto (Prompt-Driven)</option>
+              <option value="on">Force ON</option>
+              <option value="off">Force OFF</option>
+            </select>
+          </div>
+          <div>
+            <label>Backdrop Fill</label>
+            <select id="optBackdropMode">
+              <option value="transparent">Transparent PNG</option>
+              <option value="studio_white">Studio White</option>
+              <option value="gradient_indigo">Indigo Studio Gradient</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div>
+            <label>Color Grade</label>
+            <select id="optGrade">
+              <option value="auto">Auto (Prompt-Driven)</option>
+              <option value="natural">Natural</option>
+              <option value="warm_cinema">Warm Cinema</option>
+              <option value="moody_teal">Moody Teal</option>
+              <option value="bw_noir">B&W Noir</option>
+            </select>
+          </div>
+          <div>
+            <label>Smart Crop Preset</label>
+            <select id="optResize">
+              <option value="original">Original Aspect</option>
+              <option value="ig_square">Instagram Square (1:1)</option>
+              <option value="ig_portrait">Instagram Portrait (4:5)</option>
+              <option value="youtube_thumb">YouTube Thumbnail (16:9)</option>
+            </select>
+          </div>
+        </div>
+
+        <details style="margin-top:10px;">
+          <summary style="cursor:pointer; font-size:0.8rem; color:var(--accent);">
+            Optional Groq / OpenAI API Key (Defaults to Offline Vision Planner)
+          </summary>
+          <input type="password" id="apiKey" placeholder="gsk_... (optional)" style="margin-top:6px;" />
+        </details>
+
+        <button type="submit" class="primary-btn" id="runEditBtn">Execute Autonomous Photo Edit</button>
+      </form>
+    </section>
+
+    <!-- Left Control Panel: Auto-Collage Studio -->
+    <section class="card hidden" id="panelCollage">
+      <div class="sec-label">2. Autonomous Multi-Photo Collage Engine</div>
+      <form id="collageForm">
+        <div class="dropzone" id="collageDropzone">
+          <input type="file" id="collageImagesInput" accept="image/*" multiple class="hidden" />
+          <div id="collageFileLabel" style="font-size:0.84rem; color:#cbd5e1;">
+            Click to Select 1 to 9 Photos for Auto-Collage
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div>
+            <label>Collage Architecture</label>
+            <select id="collageLayout">
+              <option value="smart_grid">Smart Adaptive Grid</option>
+              <option value="hero_split">Hero Feature + Side Stack</option>
+              <option value="magazine_mosaic">Magazine Editorial Mosaic</option>
+              <option value="polaroid_strip">Polaroid Gallery Strip</option>
+            </select>
+          </div>
+          <div>
+            <label>Canvas Aspect Ratio</label>
+            <select id="collageAspect">
+              <option value="square">Square (1400×1400)</option>
+              <option value="portrait">Portrait (1200×1500)</option>
+              <option value="landscape">Landscape (1600×1000)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div>
+            <label>Tile Spacing (px)</label>
+            <input type="number" id="collageGap" value="18" min="0" max="60" />
+          </div>
+          <div>
+            <label>Rounded Corners (px)</label>
+            <input type="number" id="collageRadius" value="24" min="0" max="80" />
+          </div>
+        </div>
+
+        <label>Canvas Backdrop Color</label>
+        <input type="color" id="collageBg" value="#0f172a" style="height:40px; padding:3px;" />
+
+        <label style="display:flex; align-items:center; gap:8px; cursor:pointer; margin-top:12px;">
+          <input type="checkbox" id="collageEnhance" checked style="width:auto;" />
+          <span>Auto white-balance & color-match every tile before stitching</span>
+        </label>
+
+        <button type="submit" class="primary-btn" id="runCollageBtn">Generate Autonomous Collage</button>
+      </form>
+    </section>
+
+    <!-- Right Live Canvas & Before/After Preview -->
+    <section class="card">
+      <div class="toolbar">
+        <div style="font-size:0.8rem; font-weight:700; color:var(--accent);" id="viewBadge">
+          STUDIO CANVAS READY
+        </div>
+        <div style="display:flex; gap:8px;">
+          <button type="button" class="mode-btn hidden" id="holdCompareBtn">Hold to Compare Original</button>
+          <a id="downloadOutputBtn" class="btn-download hidden" href="#" download>Download HD Image</a>
+        </div>
+      </div>
+
+      <div id="emptyPreview" style="text-align:center; padding:80px 20px; color:var(--muted);">
+        <div style="font-size:1.1rem; font-weight:700; color:var(--text); margin-bottom:6px;">
+          Upload a Photo or Batch of Photos to Begin
+        </div>
+        <div style="font-size:0.86rem; max-width:440px; margin:0 auto;">
+          Use natural-language prompts for skin cleansing, blemish smoothing, backdrop removal, color grading, or switch to <strong>Auto-Collage Studio</strong> in the top bar.
+        </div>
+      </div>
+
+      <div id="previewContainer" class="hidden">
+        <div class="compare-stage">
+          <img id="stageImage" src="" alt="Studio Preview" />
+        </div>
+        <div id="appliedStepsBox" style="margin-top:12px;"></div>
+      </div>
+    </section>
+  </main>
+
+  <script src="/static/js/app.js"></script>
+</body>
+</html>
